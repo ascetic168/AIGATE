@@ -144,7 +144,7 @@ jobs:
             echo
             echo "Archives:"
             for f in dist/*.zip dist/*.tar.gz dist/*.msi; do
-              echo "- \`${f#dist/\}\`"
+              echo "- \`${f#dist/}\`"
             done
             echo
             echo "Linux archives are static musl builds (no runtime dependencies)."
