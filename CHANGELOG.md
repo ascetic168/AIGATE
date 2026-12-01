@@ -15,3 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Release pipeline producing prebuilt binaries for Windows (x64),
   Linux (x64/ARM64, static), and macOS (Intel/Apple Silicon), each release
   accompanied by SHA256 checksums.
+
+### Fixed
+
+- Migrated the release pipeline off the retired `macos-13`/`macos-14` runner
+  images: both macOS archives are now built on `macos-15` (Apple Silicon),
+  with the Intel build cross-compiled by the Apple toolchain.
