@@ -156,8 +156,8 @@ jobs:
             echo "Verify downloads against \`SHA256SUMS.txt\`."
           } > notes.md
           ASSETS=(dist/*.zip dist/*.tar.gz dist/*.msi dist/SHA256SUMS.txt)
-          if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" "${ASSETS[@]}" --clobber
+          if gh release view "${TAG}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ASSETS[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "${TAG}" "${ASSETS[@]}" --title "AIGATE ${TAG}" --notes-file notes.md
+            gh release create "${TAG}" "${ASSETS[@]}" --repo "$GITHUB_REPOSITORY" --title "AIGATE ${TAG}" --notes-file notes.md
           fi
