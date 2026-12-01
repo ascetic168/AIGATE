@@ -124,16 +124,15 @@ jobs:
 
       - name: Publish release
         run: |
-          COMMIT="$(cat dist/internal-commit.txt)"
+          COMMIT="$(cat dist/*/internal-commit.txt | head -1)"
           {
             echo "AIGATE ${TAG}"
             echo
             echo "Built from internal source commit \`${COMMIT}\`."
             echo
-            echo "| Platform | Archive |"
-            echo "|---|---|"
+            echo "Archives:"
             for f in dist/*.zip dist/*.tar.gz; do
-              echo "| ${f#dist/aigate-*/} | \`${f#dist/\}\` |"
+              echo "- \`${f#dist/\}\`"
             done
             echo
             echo "Linux archives are static musl builds (no runtime dependencies)."
@@ -141,8 +140,9 @@ jobs:
             echo
             echo "Verify downloads against \`SHA256SUMS.txt\`."
           } > notes.md
+          ASSETS=(dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt)
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release upload "${TAG}" dist/* --clobber
+            gh release upload "${TAG}" "${ASSETS[@]}" --clobber
           else
-            gh release create "${TAG}" dist/* --title "AIGATE ${TAG}" --notes-file notes.md
+            gh release create "${TAG}" "${ASSETS[@]}" --title "AIGATE ${TAG}" --notes-file notes.md
           fi
