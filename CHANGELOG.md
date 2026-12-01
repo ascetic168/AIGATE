@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to the AIGATE public project page and release pipeline
+will be documented in this file. Product binaries are versioned by the
+internal build; see [Releases](https://github.com/ascetic168/AIGATE/releases)
+for downloadable archives.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Public project page with product overview and platform availability.
+- Release pipeline producing prebuilt binaries for Windows (x64),
+  Linux (x64/ARM64, static), and macOS (Intel/Apple Silicon), each release
+  accompanied by SHA256 checksums.

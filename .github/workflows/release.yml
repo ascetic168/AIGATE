@@ -1,0 +1,147 @@
+name: Release
+
+# Builds AIGATE distribution binaries from the private internal source repo
+# (cloned with INTERNAL_REPO_TOKEN) and attaches them to a GitHub Release on
+# this public repo. Only binaries and checksums ever land here — no source.
+#
+# Security discipline:
+# - No caches, no source artifacts (artifacts contain packaged binaries only).
+# - Triggers: tag push (v*) and manual dispatch — fork PRs get no secrets.
+# - INTERNAL_REPO_TOKEN is a fine-grained PAT limited to the internal repo,
+#   Contents: read-only.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-musl
+          - os: macos-13
+            target: x86_64-apple-darwin
+          - os: macos-14
+            target: aarch64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone internal source
+        env:
+          INTERNAL_REPO_TOKEN: ${{ secrets.INTERNAL_REPO_TOKEN }}
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          git clone --depth 1 \
+            "https://x-access-token:${INTERNAL_REPO_TOKEN}@github.com/${GITHUB_REPOSITORY_OWNER}/AIGateway.git" \
+            internal
+          git -C internal rev-parse --short HEAD | tee internal-commit.txt
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install cross (Linux targets)
+        if: runner.os == 'Linux'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cross
+
+      - name: Build
+        run: |
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            (cd internal && cross build --release --target ${{ matrix.target }} -p aigate-gateway -p aigate-scan)
+          else
+            (cd internal && cargo build --release --target ${{ matrix.target }} -p aigate-gateway -p aigate-scan)
+          fi
+
+      - name: Package
+        run: |
+          VERSION="$(grep -m1 -E '^version *= *"' internal/Cargo.toml | sed -E 's/^version *= *"([^"]+)".*/\1/')"
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+          TARGET="${{ matrix.target }}"
+          PKG="aigate-${VERSION}-${TARGET}"
+          DIST="dist/${PKG}"
+          mkdir -p "$DIST"
+          BIN="internal/target/${TARGET}/release"
+          EXT=""
+          [ "${{ runner.os }}" = "Windows" ] && EXT=".exe"
+          cp "${BIN}/aigate${EXT}" "${BIN}/aigate-scan${EXT}" "${BIN}/aigate-mark${EXT}" "$DIST/"
+          cp internal-commit.txt "$DIST/"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            (cd dist && tar -a -cf "${PKG}.zip" "${PKG}")
+          else
+            (cd dist && tar -czf "${PKG}.tar.gz" "${PKG}")
+          fi
+          ls -l dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: dist
+
+      - name: Checksums
+        run: |
+          (cd dist && sha256sum *.zip *.tar.gz > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Resolve release tag
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "TAG=${{ github.ref_name }}" >> "$GITHUB_ENV"
+          else
+            VERSION="$(ls dist | grep -oE '^aigate-[0-9]+\.[0-9]+\.[0-9]+' | head -1 | sed 's/^aigate-//')"
+            echo "TAG=v${VERSION}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Publish release
+        run: |
+          COMMIT="$(cat dist/internal-commit.txt)"
+          {
+            echo "AIGATE ${TAG}"
+            echo
+            echo "Built from internal source commit \`${COMMIT}\`."
+            echo
+            echo "| Platform | Archive |"
+            echo "|---|---|"
+            for f in dist/*.zip dist/*.tar.gz; do
+              echo "| ${f#dist/aigate-*/} | \`${f#dist/\}\` |"
+            done
+            echo
+            echo "Linux archives are static musl builds (no runtime dependencies)."
+            echo "macOS binaries are unsigned — right-click → Open on first launch, or clear the quarantine attribute: \`xattr -d com.apple.quarantine <binary>\`."
+            echo
+            echo "Verify downloads against \`SHA256SUMS.txt\`."
+          } > notes.md
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" dist/* --clobber
+          else
+            gh release create "${TAG}" dist/* --title "AIGATE ${TAG}" --notes-file notes.md
+          fi
