@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Release pipeline producing prebuilt binaries for Windows (x64),
   Linux (x64/ARM64, static), and macOS (Intel/Apple Silicon), each release
   accompanied by SHA256 checksums.
+- Windows MSI installer (WiX): installs `aigate`, `aigate-scan`, and
+  `aigate-mark` into `Program Files\AIGATE\bin`; suitable for silent
+  deployment via GPO/Intune (`msiexec /qn`).
 
 ### Fixed
 

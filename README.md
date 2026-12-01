@@ -49,6 +49,7 @@ macOS binaries are unsigned: right-click → Open on first launch. Every release
 | Platform | Archive |
 |---|---|
 | Windows x64 | `aigate-<ver>-x86_64-pc-windows-msvc.zip` |
+| Windows x64 (installer, GPO/Intune-ready) | `aigate-<ver>-x86_64-windows.msi` |
 | Linux x64 (static) | `aigate-<ver>-x86_64-unknown-linux-musl.tar.gz` |
 | Linux ARM64 (static) | `aigate-<ver>-aarch64-unknown-linux-musl.tar.gz` |
 | macOS Intel | `aigate-<ver>-x86_64-apple-darwin.tar.gz` |

@@ -91,6 +91,18 @@ jobs:
           fi
           ls -l dist/
 
+      - name: Build MSI (Windows)
+        if: matrix.os == 'windows-latest'
+        run: |
+          dotnet tool install --global wix
+          PKG="dist/aigate-${VERSION}-x86_64-pc-windows-msvc"
+          wix build -arch x64 \
+            -d "Version=${VERSION}" \
+            -d "BinDir=${PKG}" \
+            -out "dist/aigate-${VERSION}-x86_64-windows.msi" \
+            installer/aigate.wxs
+          ls -l dist/*.msi
+
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-${{ matrix.target }}
@@ -110,7 +122,7 @@ jobs:
 
       - name: Checksums
         run: |
-          (cd dist && sha256sum *.zip *.tar.gz > SHA256SUMS.txt)
+          (cd dist && sha256sum *.zip *.tar.gz *.msi > SHA256SUMS.txt)
           cat dist/SHA256SUMS.txt
 
       - name: Resolve release tag
@@ -131,7 +143,7 @@ jobs:
             echo "Built from internal source commit \`${COMMIT}\`."
             echo
             echo "Archives:"
-            for f in dist/*.zip dist/*.tar.gz; do
+            for f in dist/*.zip dist/*.tar.gz dist/*.msi; do
               echo "- \`${f#dist/\}\`"
             done
             echo
@@ -140,7 +152,7 @@ jobs:
             echo
             echo "Verify downloads against \`SHA256SUMS.txt\`."
           } > notes.md
-          ASSETS=(dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt)
+          ASSETS=(dist/*.zip dist/*.tar.gz dist/*.msi dist/SHA256SUMS.txt)
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" "${ASSETS[@]}" --clobber
           else

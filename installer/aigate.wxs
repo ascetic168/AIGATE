@@ -1,0 +1,36 @@
+<!--
+  AIGATE Windows installer (WiX v4+).
+  Build:  wix build -arch x64 -d Version=X.Y.Z -d BinDir=<dir-with-exes> -out out.msi aigate.wxs
+  Installs aigate.exe, aigate-scan.exe, aigate-mark.exe into Program Files\AIGATE\bin.
+  File-only install: service registration is handled separately by `aigate` itself, not the MSI.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+      Name="AIGATE"
+      Manufacturer="AIGATE"
+      Version="$(var.Version)"
+      UpgradeCode="07dc6246-4ed7-4ac1-a573-6ae0c919fff4"
+      Scope="perMachine"
+      Compressed="true">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="AIGATE\bin">
+        <Component Id="AigateExe">
+          <File Id="AigateExeFile" Name="aigate.exe" Source="$(var.BinDir)\aigate.exe" KeyPath="yes" />
+        </Component>
+        <Component Id="AigateScanExe">
+          <File Id="AigateScanExeFile" Name="aigate-scan.exe" Source="$(var.BinDir)\aigate-scan.exe" KeyPath="yes" />
+        </Component>
+        <Component Id="AigateMarkExe">
+          <File Id="AigateMarkExeFile" Name="aigate-mark.exe" Source="$(var.BinDir)\aigate-mark.exe" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Main" Level="1">
+      <ComponentRef Id="AigateExe" />
+      <ComponentRef Id="AigateScanExe" />
+      <ComponentRef Id="AigateMarkExe" />
+    </Feature>
+  </Package>
+</Wix>
