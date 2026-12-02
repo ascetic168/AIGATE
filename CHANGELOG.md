@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Windows MSI installer (WiX): installs `aigate`, `aigate-scan`, and
   `aigate-mark` into `Program Files\AIGATE\bin`; suitable for silent
   deployment via GPO/Intune (`msiexec /qn`).
+- Admin console web frontend (React + Vite) now maintained in this repo and
+  built at release time.
 
 ### Fixed
 

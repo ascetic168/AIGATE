@@ -1,0 +1,101 @@
+:root {
+  --bg: #0f1419;
+  --panel: #1a2027;
+  --panel2: #232b34;
+  --text: #e6edf3;
+  --muted: #8b98a5;
+  --accent: #3b82f6;
+  --ok: #2ea043;
+  --danger: #e5534b;
+  --warn: #d29922;
+  --border: #2d3742;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.loading { padding: 48px; color: var(--muted); text-align: center; }
+.muted { color: var(--muted); }
+.mono, code { font-family: Consolas, monospace; }
+.small { font-size: 12px; }
+
+/* 登入 */
+.login-wrap { display: flex; justify-content: center; padding-top: 12vh; }
+.login-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  padding: 36px 40px; width: 360px; display: flex; flex-direction: column; gap: 14px;
+}
+.login-card h1 { font-size: 20px; margin: 0; }
+.login-card label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+.login-card input { background: var(--panel2); }
+
+/* 主框架 */
+.shell { min-height: 100vh; }
+.topbar {
+  display: flex; align-items: center; gap: 24px;
+  background: var(--panel); border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+}
+.brand { font-weight: 700; color: var(--accent); }
+.topbar nav { display: flex; gap: 6px; flex: 1; }
+.nav-btn {
+  background: transparent; color: var(--muted); border: none;
+  padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 14px;
+}
+.nav-btn.active { background: var(--panel2); color: var(--text); }
+.userbox { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.content { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+/* 卡片 */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
+.card-value { font-size: 30px; font-weight: 700; color: var(--accent); }
+.card-label { color: var(--muted); margin-top: 4px; }
+
+/* 表格與表單 */
+table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--panel2); color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+
+input, select, textarea {
+  background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 7px 10px; font-size: 13px;
+}
+input:focus, select:focus { outline: 1px solid var(--accent); }
+.row-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0; }
+.row-form input.wide { flex: 1; min-width: 200px; }
+.chk { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+.actions { display: flex; gap: 6px; }
+
+.btn {
+  border: 1px solid var(--border); background: var(--panel2); color: var(--text);
+  padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+.btn.ghost { background: transparent; color: var(--muted); }
+
+.notice { background: var(--panel2); border-left: 3px solid var(--accent); padding: 10px 14px; margin: 12px 0; border-radius: 4px; }
+.error { background: #3d1d1e; border-left: 3px solid var(--danger); color: #f2a5a0; padding: 10px 14px; margin: 12px 0; border-radius: 4px; }
+
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+.badge.allow { background: #12351c; color: #6fd086; }
+.badge.block { background: #3d1d1e; color: #f2a5a0; }
+.badge.strip, .badge.log_only { background: #3a2c12; color: #e2b93b; }
+
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 16px 0; }
+.panel.highlight { border-color: var(--warn); }
+.keybox {
+  font-family: Consolas, monospace; font-size: 15px; background: var(--panel2);
+  border: 1px dashed var(--warn); border-radius: 6px; padding: 12px; margin: 10px 0;
+  word-break: break-all; user-select: all;
+}
+.code { background: #12171d; border: 1px solid var(--border); border-radius: 6px; padding: 12px; overflow-x: auto; user-select: all; }
+h2 { font-size: 18px; margin: 20px 0 10px; }

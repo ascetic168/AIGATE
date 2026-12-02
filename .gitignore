@@ -1,0 +1,8 @@
+# Frontend build artifacts and dependencies
+# (web/dist is rebuilt at release time and packaged into every archive;
+#  it is not committed to the public repo)
+web/node_modules/
+web/dist/
+
+# WiX fragment generated from web/dist at release time
+installer/*.g.wxs
