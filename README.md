@@ -17,7 +17,7 @@ AIGATE is the single mandatory gateway between your people (and their AI agents)
 - 🔑 **Keys stay with the company** — users never see vendor API keys. AIGATE holds and injects them centrally, and attributes every token of usage to a person.
 - 🧭 **One policy, every route** — internal LLMs and external providers coexist behind one endpoint: confidential work flows freely to internal models, while external routes stay clean by policy.
 - 🖥️ **Drop-in integration** — existing OpenAI-compatible SDKs, coding agents, and chat frontends connect by changing one URL. No code changes, no new accounts, no client keys.
-- ⚙️ **Single-binary deployment** — one executable ships the full service, including the web admin console. Prebuilt binaries for Windows, Linux (x64 & ARM64), and macOS (Intel & Apple Silicon).
+- ⚙️ **Single-package deployment** — one executable ships the full service, with the web admin console assets in the same package. Prebuilt binaries for Windows, Linux (x64 & ARM64), and macOS (Intel & Apple Silicon).
 
 ## How it fits together
 
@@ -44,6 +44,8 @@ graph LR
 
 macOS binaries are unsigned: right-click → Open on first launch. Every release includes a `SHA256SUMS.txt` so you can verify downloads.
 
+Full guides live in [docs/](docs/introduction.md): **[Introduction](docs/introduction.md)** · **[Installation](docs/installation.md)** · **[Configuration](docs/configuration.md)** · **[Maintenance](docs/maintenance.md)**.
+
 ## Availability
 
 | Platform | Archive |
@@ -54,6 +56,8 @@ macOS binaries are unsigned: right-click → Open on first launch. Every release
 | Linux ARM64 (static) | `aigate-<ver>-aarch64-unknown-linux-musl.tar.gz` |
 | macOS Intel | `aigate-<ver>-x86_64-apple-darwin.tar.gz` |
 | macOS Apple Silicon | `aigate-<ver>-aarch64-apple-darwin.tar.gz` |
+
+Every archive ships the gateway executable, both CLI tools, and the admin console assets (`web/dist`). Run `aigate serve` from the extracted package folder (MSI: working directory = the bin folder) so the console is served.
 
 ## Honest boundaries
 

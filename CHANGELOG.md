@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the binaries: archives include them in the package folder, the MSI installs
   them under `Program Files\AIGATE\bin\web\dist`. The console is served when
   `aigate serve` runs with its working directory at the package/bin folder.
+- Documentation set under `docs/`: introduction, installation,
+  configuration, and maintenance guides.
 
 ### Fixed
 
