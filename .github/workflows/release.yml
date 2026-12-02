@@ -2,10 +2,14 @@ name: Release
 
 # Builds AIGATE distribution binaries from the private internal source repo
 # (cloned with INTERNAL_REPO_TOKEN) and attaches them to a GitHub Release on
-# this public repo. Only binaries and checksums ever land here — no source.
+# this public repo. The admin console frontend (web/) lives in THIS repo and
+# is built here; every package ships the binaries plus the built web/dist.
+# Only binaries, the built admin console and checksums ever land in the
+# release — no source.
 #
 # Security discipline:
-# - No caches, no source artifacts (artifacts contain packaged binaries only).
+# - No caches; artifacts contain packaged binaries and the built admin console
+#   only — never source code.
 # - Triggers: tag push (v*) and manual dispatch — fork PRs get no secrets.
 # - INTERNAL_REPO_TOKEN is a fine-grained PAT limited to the internal repo,
 #   Contents: read-only.
@@ -20,7 +24,31 @@ permissions:
   contents: write
 
 jobs:
+  web:
+    name: Build admin console
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build admin console
+        run: |
+          cd web
+          npm ci
+          npm run build
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          if-no-files-found: error
+
   build:
+    needs: web
     strategy:
       fail-fast: false
       matrix:
@@ -71,6 +99,11 @@ jobs:
             (cd internal && cargo build --release --target ${{ matrix.target }} -p aigate-gateway -p aigate-scan)
           fi
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web-dist
+
       - name: Package
         run: |
           VERSION="$(grep -m1 -E '^version *= *"' internal/Cargo.toml | sed -E 's/^version *= *"([^"]+)".*/\1/')"
@@ -84,6 +117,7 @@ jobs:
           [ "${{ runner.os }}" = "Windows" ] && EXT=".exe"
           cp "${BIN}/aigate${EXT}" "${BIN}/aigate-scan${EXT}" "${BIN}/aigate-mark${EXT}" "$DIST/"
           cp internal-commit.txt "$DIST/"
+          cp -r web-dist "$DIST/web/dist"
           if [ "${{ runner.os }}" = "Windows" ]; then
             (cd dist && tar -a -cf "${PKG}.zip" "${PKG}")
           else
@@ -99,11 +133,15 @@ jobs:
           # authoring schema below is compatible.
           dotnet tool install --global wix --version 6.0.2
           PKG="dist/aigate-${VERSION}-x86_64-pc-windows-msvc"
+          # Admin console assets carry hashed filenames — generate their WiX
+          # fragment at build time (never committed; installer/*.g.wxs is
+          # gitignored).
+          bash installer/gen-webdist-wix.sh "${PKG}/web/dist" installer/web-dist.g.wxs
           wix build -arch x64 \
             -d "Version=${VERSION}" \
             -d "BinDir=${PKG}" \
             -out "dist/aigate-${VERSION}-x86_64-windows.msi" \
-            installer/aigate.wxs
+            installer/aigate.wxs installer/web-dist.g.wxs
           ls -l dist/*.msi
 
       - uses: actions/upload-artifact@v4
@@ -152,6 +190,9 @@ jobs:
             echo
             echo "Linux archives are static musl builds (no runtime dependencies)."
             echo "macOS binaries are unsigned — right-click → Open on first launch, or clear the quarantine attribute: \`xattr -d com.apple.quarantine <binary>\`."
+            echo
+            echo "Every archive ships the admin console (\`web/dist\`): run \`aigate serve\` from the extracted package folder so the console is served."
+            echo "The MSI installs the console to \`Program Files\\AIGATE\\bin\\web\\dist\` — run \`aigate serve\` with its working directory set to the bin folder."
             echo
             echo "Verify downloads against \`SHA256SUMS.txt\`."
           } > notes.md

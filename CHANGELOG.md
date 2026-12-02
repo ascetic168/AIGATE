@@ -20,6 +20,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   deployment via GPO/Intune (`msiexec /qn`).
 - Admin console web frontend (React + Vite) now maintained in this repo and
   built at release time.
+- Every release package ships the admin console assets (`web/dist`) next to
+  the binaries: archives include them in the package folder, the MSI installs
+  them under `Program Files\AIGATE\bin\web\dist`. The console is served when
+  `aigate serve` runs with its working directory at the package/bin folder.
 
 ### Fixed
 

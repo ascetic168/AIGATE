@@ -2,6 +2,10 @@
   AIGATE Windows installer (WiX v4+).
   Build:  wix build -arch x64 -d Version=X.Y.Z -d BinDir=<dir-with-exes> -out out.msi aigate.wxs
   Installs aigate.exe, aigate-scan.exe, aigate-mark.exe into Program Files\AIGATE\bin.
+  The admin console assets (web/dist) are added from a build-time generated
+  fragment (installer/gen-webdist-wix.sh → installer/web-dist.g.wxs, never
+  committed): pass both sources to wix build and run the service with its
+  working directory set to the bin folder so `aigate serve` finds web/dist.
   File-only install: service registration is handled separately by `aigate` itself, not the MSI.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
@@ -31,6 +35,7 @@
       <ComponentRef Id="AigateExe" />
       <ComponentRef Id="AigateScanExe" />
       <ComponentRef Id="AigateMarkExe" />
+      <ComponentGroupRef Id="WebDistFiles" />
     </Feature>
   </Package>
 </Wix>
