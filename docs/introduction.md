@@ -26,36 +26,31 @@ graph LR
 
 **Authentication.** Users and programs authenticate with `aig_` API keys issued by your administrators. Vendor API keys never leave the gateway: they are stored encrypted (AES-256-GCM) in the vault and injected server-side into upstream requests. Usage is attributed to the person behind the key.
 
-**Confidentiality inspection.** Outbound payloads are scanned for the invisible watermarks your marking program embeds in confidential documents:
+**Confidentiality inspection.** Every outbound payload is inspected for confidentiality markings — invisible signatures that your organization applies to confidential documents with the companion `aigate-mark` tool. Inspection covers the whole request: message text, structured payloads, file uploads, and inline images, regardless of client type.
 
-- *Text carrier* — zero-width characters woven into the text (4 code points, 2 bits each, protected by Reed–Solomon error correction). The text reads and renders exactly the same.
-- *Image carrier* — PNG metadata plus least-significant-bit pixel encoding, so the watermark survives lossless re-encoding such as clipboard copy → paste.
-
-Inspection covers plain text and JSON bodies, multipart forms, inline vision images (OpenAI data URIs, Anthropic base64), and raw PNG request bodies.
+When an inspection finds marked content, the gateway verifies the authenticity of the marking (using authentication keys managed in the admin console) and then applies the route's policy.
 
 **Policy-based disposition.** Each route carries a confidentiality policy: `allow`, `strip`, `block`, or `log_only`. The default posture is exactly what you want: internal LLMs (Ollama, vLLM) accept confidential work freely, external providers (OpenAI, Anthropic, Azure) stay clean — hits there are blocked, logged as forensic events, and pushed to your security team (e.g. a Teams webhook, deduplicated per 5 minutes).
 
-**Watermark tooling.** Two companion CLIs close the loop with your document marking program:
+**Marking tooling.** Two companion CLIs close the loop with your document marking program:
 
-- `aigate-mark` embeds the dual-carrier watermark into a PNG (`--doc-id`, `--accessor-id`), with MAC anti-forgery tags.
-- `aigate-scan` detects and decodes watermarks in text files and PNGs — no key needed for detection; with a MAC key configured it also verifies authenticity.
-
-The gateway verifies the MAC tag (`mac24`) on every watermark it finds, using keys managed live in the admin console (database keychain, rotation without restart) with an optional environment-variable fallback.
+- `aigate-mark` gives a confidential PNG an invisible, attributable signature: the document and its intended recipient are bound into the marking.
+- `aigate-scan` examines a text file or PNG and reports whether it carries such a marking, and whose.
 
 ## What's in the box
 
 | Component | Purpose |
 |---|---|
 | `aigate` | The gateway: data plane (:8000) + admin plane (:8080) + the web admin console, in one executable |
-| `aigate-scan` | Watermark detection / decoding CLI (text and PNG auto-detected) |
-| `aigate-mark` | Watermark embedding CLI for confidential PNGs |
+| `aigate-scan` | CLI that checks text files and PNGs for confidentiality markings |
+| `aigate-mark` | CLI that marks confidential PNGs with an attributable signature |
 | `web/dist` | The admin console assets (React SPA), served by `aigate` — shipped in every package |
 
-The admin console provides: usage overview, API key management, user management, route and policy editing, vendor credential vault, watermark MAC key rotation, and the audit/confidential-event log. Access is role-based.
+The admin console provides: usage overview, API key management, user management, route and policy editing, vendor credential vault, watermark authentication key rotation, and the audit/confidential-event log. Access is role-based.
 
 ## Honest boundaries
 
-Invisible watermarking covers the highest-volume leak path — copying content into other applications and chatbots. It is one layer of a defense-in-depth strategy, alongside document encryption at rest, egress controls, and security policy. No watermark survives every transformation: retyping, OCR, or aggressive recompression (e.g. re-saving images as lossy JPEG) can defeat it. AIGATE does not claim 100% protection; it claims detection, interception, and attribution for the paths that matter most.
+Confidentiality marking covers the highest-volume leak path — copying content into other applications and chatbots. It is one layer of a defense-in-depth strategy, alongside document encryption at rest, egress controls, and security policy. Like every control, it has boundaries; AIGATE makes no claim of absolute protection, and this documentation deliberately does not discuss techniques that could weaken it — such assessments belong in your own security review.
 
 ## Where next
 

@@ -59,7 +59,7 @@ Recovery drill: restore `data/` on a scratch machine, set `AIGATE_MASTER_KEY` (o
 |---|---|---|
 | Vault master key | `data/master.key` or `AIGATE_MASTER_KEY` | Phased rollout: start with the auto-generated file; move to env injection by the service manager; KMS/DPAPI integration is on the roadmap. Rotating it requires re-encrypting vendor credentials — plan with the maintainer. |
 | Vendor API keys | Vault (AES-256-GCM at rest) | Replace in **Credentials** — the change is immediate, no restart |
-| Watermark `mac24` keys | Database keychain (console) or `AIGATE_WM_MAC_KEYS` env fallback | Rotate in **Watermark Keys**: generate the new key (signing), keep the old one listed (verification) until outstanding documents are re-marked, then retire it. No restart, effective immediately |
+| Watermark authentication keys | Console (database), `AIGATE_WM_MAC_KEYS` env fallback | Rotate in **Watermark Keys**: issue the new key, keep the old one listed until outstanding documents are re-marked, then retire it. No restart, effective immediately |
 | API keys (`aig_`) | Hashed in the DB | Set expiry at creation; revoke from **API Keys**. Users see only their own keys |
 
 ## Daily and weekly checks
@@ -85,9 +85,9 @@ Recovery drill: restore `data/` on a scratch machine, set `AIGATE_MASTER_KEY` (o
 | `502 upstream_unreachable` | Egress firewall blocking the vendor domain, or the vendor credential missing/expired on that route |
 | `403 confidential_blocked` in error, nothing in Teams | Notification webhook not configured (`AIGATE_NOTIFY_WEBHOOK_URL`) or stale |
 | One-time admin password lost | The password is generated once at `init` and never stored in recoverable form — contact the maintainer for an admin reset procedure |
-| Events recorded as `unverified` `mac_status` | No watermark MAC key configured anywhere (console keychain empty and `AIGATE_WM_MAC_KEYS` unset) — interception is unaffected; add keys to restore authenticity verification |
+| Events recorded as `unverified` | No watermark authentication key configured anywhere (console list empty and `AIGATE_WM_MAC_KEYS` unset) — interception is unaffected; add a key to restore authenticity verification |
 | Logs show `AIGATE_WM_MAC_KEYS` startup error | A value in the list is not 64 hex chars — the whole list is rejected by design (fail-fast); fix or remove the variable |
 
 ## Security posture recap
 
-Watermarking intercepts the copy-paste exfiltration path and provides post-hoc attribution. It does not defeat retyping, OCR, screenshots, or heavy image recompression, and it does not replace document encryption, egress firewalling, or BYOD controls — those layers remain yours. Say "interception + attribution + defense in depth", never "100% protection".
+Confidentiality marking intercepts the copy-paste exfiltration path and provides post-hoc attribution. It complements — not replaces — document encryption, egress firewalling, and BYOD controls; those layers remain yours. Say "interception + attribution + defense in depth", never "100% protection".

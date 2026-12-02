@@ -27,6 +27,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Documentation set under `docs/`: introduction, installation,
   configuration, and maintenance guides.
 
+### Changed
+
+- Documentation describes observable behavior only (inspection, policy
+  disposition, notification, attribution). Watermark construction details
+  — carriers, encodings, and tag structure — are not disclosed in public
+  docs, nor are specific bypass techniques.
+
 ### Fixed
 
 - Migrated the release pipeline off the retired `macos-13`/`macos-14` runner

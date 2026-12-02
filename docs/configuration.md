@@ -14,7 +14,7 @@ Set them in the service environment or in a `.env` file in the working directory
 | `AIGATE_MASTER_KEY` | reads `data/master.key` | Vault master key (64 hex chars). Set via env for scheduled/service startup; see [maintenance.md](maintenance.md#key-lifecycle). |
 | `AIGATE_NOTIFY_WEBHOOK_URL` | — | Confidential-event notification webhook (Teams incoming webhook). Events are deduplicated per 5 minutes. |
 | `AIGATE_PUBLIC_BASE` | `http://localhost:8000` | Base URL clients should use; appears in the API-key onboarding instructions shown in the console. Set to `https://aigate.company.internal` in production. |
-| `AIGATE_WM_MAC_KEYS` | — | Watermark `mac24` verification keys, comma-separated 64-hex values. **Fallback only** — prefer the admin console's Watermark Keys page (database keychain, rotation without restart). Both sources are tried together. |
+| `AIGATE_WM_MAC_KEYS` | — | Watermark authentication keys as an environment fallback for the admin console's Watermark Keys page; comma-separated 64-hex values. Keys from both sources are checked together. |
 | `RUST_LOG` | `info` | Log filter (tracing `EnvFilter`), e.g. `debug` or `aigate=debug` |
 
 ## First-time setup
@@ -55,9 +55,9 @@ Create user accounts (department users, security staff). Roles control console c
 
 Issue `aig_` keys per user or service account: set `allowed_routes` (e.g. `["*"]` for admins, `["openai"]` for a specific team), an expiry date, and a client type. The console shows a ready-to-paste onboarding snippet built from `AIGATE_PUBLIC_BASE`.
 
-### 5. Watermark Keys — `mac24` verification
+### 5. Watermark Keys — marking authentication
 
-Generate watermark MAC keys on the **Watermark Keys** page. Keys live in the database keychain and take effect immediately — no restart. The newest key signs via `aigate-mark`; older keys remain valid for verification during rotation. If you distribute `aigate-mark` to the marking team, hand over the key value once (it is shown a single time at creation). With no keys configured anywhere, gateway events are recorded as `unverified` — interception still works, attribution evidence is just weaker.
+Issue watermark authentication keys on the **Watermark Keys** page. Keys take effect immediately — no restart. The newest key is the one `aigate-mark` applies to new markings; older keys stay listed so previously marked documents keep verifying during rotation. If you distribute `aigate-mark` to the marking team, hand over the key value once (it is shown a single time at creation). With no keys configured anywhere, gateway events are recorded as `unverified` — interception still works, the evidentiary value of an event is just weaker.
 
 ## Connecting clients
 

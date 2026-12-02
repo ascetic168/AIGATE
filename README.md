@@ -61,7 +61,7 @@ Every archive ships the gateway executable, both CLI tools, and the admin consol
 
 ## Honest boundaries
 
-Invisible watermarking covers the highest-volume leak path — copying content into other applications and chatbots. It is one layer of a defense-in-depth strategy, alongside document encryption at rest, egress controls, and security policy. No watermark survives every transformation: retyping, OCR, or aggressive recompression can defeat it.
+Confidentiality marking covers the highest-volume leak path — copying content into other applications and chatbots. It is one layer of a defense-in-depth strategy, alongside document encryption at rest, egress controls, and security policy. Like any control, it has boundaries; AIGATE makes no claim of absolute protection.
 
 ## License
 
