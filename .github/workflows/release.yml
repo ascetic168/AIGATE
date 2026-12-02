@@ -117,6 +117,7 @@ jobs:
           [ "${{ runner.os }}" = "Windows" ] && EXT=".exe"
           cp "${BIN}/aigate${EXT}" "${BIN}/aigate-scan${EXT}" "${BIN}/aigate-mark${EXT}" "$DIST/"
           cp internal-commit.txt "$DIST/"
+          mkdir -p "$DIST/web"
           cp -r web-dist "$DIST/web/dist"
           if [ "${{ runner.os }}" = "Windows" ]; then
             (cd dist && tar -a -cf "${PKG}.zip" "${PKG}")
