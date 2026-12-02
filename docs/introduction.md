@@ -8,6 +8,11 @@ Your team talks to LLM providers all day — through chat UIs, coding agents, an
 
 AIGATE collapses all of that into one controlled doorway.
 
+## Two commitments
+
+1. **Interception — marked content does not leave through AIGATE.** Every outbound request is inspected for confidentiality markings. Content marked as confidential cannot be uploaded to an external provider through the gateway: a simple copy-and-paste into a chatbot, agent, or prompt stops at the checkpoint, the request is blocked, and your security team is notified of the attempt.
+2. **Evidence — marked documents are traceable and provable.** Documents processed by your marking program carry an invisible watermark that binds each copy to its source document and its intended recipient. If material leaks through some other channel, the watermark identifies the document, traces the leak channel and the person involved, and provides evidence of your ownership of the material.
+
 ## How it works
 
 ```mermaid

@@ -25,7 +25,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   them under `Program Files\AIGATE\bin\web\dist`. The console is served when
   `aigate serve` runs with its working directory at the package/bin folder.
 - Documentation set under `docs/`: introduction, installation,
-  configuration, and maintenance guides.
+  configuration, and maintenance guides, framed around the product's two
+  core commitments — confidential content cannot be uploaded to external
+  providers through the gateway, and marked documents carry invisible,
+  attributable evidence supporting leak tracing and ownership claims.
 
 ### Changed
 

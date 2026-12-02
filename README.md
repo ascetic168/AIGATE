@@ -8,7 +8,10 @@
 
 Your team talks to LLM providers all day — through chat UIs, coding agents, and in-house programs. Every one of those conversations can carry confidential documents out of your company, one paste at a time.
 
-AIGATE is the single mandatory gateway between your people (and their AI agents) and every LLM provider. All traffic passes through one checkpoint: confidential material is detected on the way out, and your important documents carry an invisible signature on their way into the world.
+AIGATE is the single mandatory gateway between your people (and their AI agents) and every LLM provider, built around two commitments:
+
+1. **Confidential content does not leave through the gateway.** Every outbound request is inspected; content marked as confidential is blocked from reaching external providers. A simple copy-paste of confidential material cannot be uploaded to an external cloud through AIGATE — the attempt stops at the checkpoint, and your security team is notified.
+2. **Confidential documents carry invisible evidence.** Marked documents hold a hidden signature that links each copy to its document and its intended recipient. If material leaks through some other channel, that evidence identifies the source document, traces the leak channel and the person, and supports your claim of ownership over the material.
 
 ## What you get
 
