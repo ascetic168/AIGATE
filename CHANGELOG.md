@@ -15,9 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   the gateway's marking pipeline now carries the same invisible,
   attributable evidence through plain text, source code, Office
   documents and PDF — so copy-pasted text from marked documents
-  (including text copied out of marked PDFs) and whole marked document
-  files are both caught at the checkpoint. Product binaries follow the
-  internal 0.1.3 build.
+  (including text copied out of marked PDFs, now with zero visible
+  traces in the copy) and whole marked document files are both caught
+  at the checkpoint. Product binaries follow the internal 0.1.4 build.
 
 - Public project page with product overview and platform availability.
 - Release pipeline producing prebuilt binaries for Windows (x64),
