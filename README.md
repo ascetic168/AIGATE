@@ -15,7 +15,7 @@ AIGATE is the single mandatory gateway between your people (and their AI agents)
 
 ## What you get
 
-- 🔒 **Invisible watermarking for text and images** — watermarked content is undetectable in use: text keeps reading exactly the same, images keep looking exactly the same. Yet if a document ever leaks — pasted into a public chatbot, forwarded to a competitor — the watermark identifies the document and the person it was issued to.
+- 🔒 **Invisible watermarking for text, documents and images** — watermarked content is undetectable in use: text keeps reading exactly the same, Office documents keep opening exactly the same, images keep looking exactly the same. Yet if a document ever leaks — pasted into a public chatbot, forwarded to a competitor — the watermark identifies the document and the person it was issued to.
 - 🛡️ **Leak interception at the gateway** — every outbound request is inspected. Confidential material routed to an external provider is blocked before it leaves; your security team is notified automatically.
 - 🔑 **Keys stay with the company** — users never see vendor API keys. AIGATE holds and injects them centrally, and attributes every token of usage to a person.
 - 🧭 **One policy, every route** — internal LLMs and external providers coexist behind one endpoint: confidential work flows freely to internal models, while external routes stay clean by policy.

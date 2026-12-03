@@ -11,6 +11,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Marking coverage extends across document types: alongside images,
+  the gateway's marking pipeline now carries the same invisible,
+  attributable evidence through plain text, source code and Office
+  documents — so copy-pasted text from marked documents and whole
+  marked document files are both caught at the checkpoint. Product
+  binaries follow the internal 0.1.2 build.
+
 - Public project page with product overview and platform availability.
 - Release pipeline producing prebuilt binaries for Windows (x64),
   Linux (x64/ARM64, static), and macOS (Intel/Apple Silicon), each release
