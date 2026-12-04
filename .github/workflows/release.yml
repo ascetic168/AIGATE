@@ -5,7 +5,8 @@ name: Release
 # this public repo. The admin console frontend (web/) lives in THIS repo and
 # is built here; every package ships the binaries plus the built web/dist.
 # Only binaries, the built admin console and checksums ever land in the
-# release — no source.
+# release — no source. The watch plane binary (aigate-watch) is part of the
+# package since v0.2.0; it is deployed on its own host per the docs.
 #
 # Security discipline:
 # - No caches; artifacts contain packaged binaries and the built admin console
@@ -94,9 +95,9 @@ jobs:
       - name: Build
         run: |
           if [ "${{ runner.os }}" = "Linux" ]; then
-            (cd internal && cross build --release --target ${{ matrix.target }} -p aigate-gateway -p aigate-scan)
+            (cd internal && cross build --release --target ${{ matrix.target }} -p aigate-gateway -p aigate-scan -p aigate-watch)
           else
-            (cd internal && cargo build --release --target ${{ matrix.target }} -p aigate-gateway -p aigate-scan)
+            (cd internal && cargo build --release --target ${{ matrix.target }} -p aigate-gateway -p aigate-scan -p aigate-watch)
           fi
 
       - uses: actions/download-artifact@v4
@@ -115,7 +116,7 @@ jobs:
           BIN="internal/target/${TARGET}/release"
           EXT=""
           [ "${{ runner.os }}" = "Windows" ] && EXT=".exe"
-          cp "${BIN}/aigate${EXT}" "${BIN}/aigate-scan${EXT}" "${BIN}/aigate-mark${EXT}" "$DIST/"
+          cp "${BIN}/aigate${EXT}" "${BIN}/aigate-scan${EXT}" "${BIN}/aigate-mark${EXT}" "${BIN}/aigate-watch${EXT}" "$DIST/"
           cp internal-commit.txt "$DIST/"
           mkdir -p "$DIST/web"
           cp -r web-dist "$DIST/web/dist"

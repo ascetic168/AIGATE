@@ -15,7 +15,11 @@ Set them in the service environment or in a `.env` file in the working directory
 | `AIGATE_NOTIFY_WEBHOOK_URL` | — | Confidential-event notification webhook (Teams incoming webhook). Events are deduplicated per 5 minutes. |
 | `AIGATE_PUBLIC_BASE` | `http://localhost:8000` | Base URL clients should use; appears in the API-key onboarding instructions shown in the console. Set to `https://aigate.company.internal` in production. |
 | `AIGATE_WM_MAC_KEYS` | — | Watermark authentication keys as an environment fallback for the admin console's Watermark Keys page; comma-separated 64-hex values. Keys from both sources are checked together. |
+| `AIGATE_WATCH_URL` | — | Watch-plane internal API base (e.g. `http://watch-host:3129`). Set together with `AIGATE_WATCH_TOKEN` to make the console's **Watch** section appear; leave both unset if you do not deploy the watch plane. |
+| `AIGATE_WATCH_TOKEN` | — | Watch service token (`agw_…`, shown once by `aigate-watch token`). The gateway presents it to the watch internal API; revocation on the watch host takes effect immediately. |
 | `RUST_LOG` | `info` | Log filter (tracing `EnvFilter`), e.g. `debug` or `aigate=debug` |
+
+The watch host's own `aigate-watch` process has its own `AIGATE_WATCH_*` set (database, binds, listener certificates, interception CA directory, watermark verification keys, alert webhook, scan size limit) — see [installation.md](installation.md#the-watch-plane-optional).
 
 ## First-time setup
 
@@ -58,6 +62,17 @@ Issue `aig_` keys per user or service account: set `allowed_routes` (e.g. `["*"]
 ### 5. Watermark Keys — marking authentication
 
 Issue watermark authentication keys on the **Watermark Keys** page. Keys take effect immediately — no restart. The newest key is the one `aigate-mark` applies to new markings; older keys stay listed so previously marked documents keep verifying during rotation. If you distribute `aigate-mark` to the marking team, hand over the key value once (it is shown a single time at creation). With no keys configured anywhere, gateway events are recorded as `unverified` — interception still works, the evidentiary value of an event is just weaker.
+
+### 6. Watch — consumer AI web monitoring
+
+Visible once the gateway is connected to a watch host (`AIGATE_WATCH_URL` + `AIGATE_WATCH_TOKEN`). The section shows the interception root CA fingerprint and listener status, and manages:
+
+- **Monitored domains** — the list of consumer AI web domains the proxy intercepts (seeded with ChatGPT, Claude and Gemini web). Adding, disabling (a disabled domain refuses connections rather than silently becoming an unmonitored tunnel) or removing a domain takes effect within 30 seconds; remember to keep the egress firewall in sync with the list.
+- **Confidential rules** — keyword and regex rules evaluated on request content to monitored domains. A hit blocks the request, stores evidence and alerts, exactly like a gateway watermark hit.
+- **Proxy credentials** — issue one per person (the password is shown once); disabling is immediate and belongs in your offboarding checklist. The watch host raises an alert when one credential is used from several machines at once.
+- **Audit / Evidence / Alerts** — the watch audit table records metadata only (time, credential, source IP, domain, sizes); the evidence list holds just the hits, and the request content behind a row is fetched from the watch host only when you open it.
+
+Permissions follow the console roles: reading the section needs `watch:read`, changing anything needs `watch:manage` (admins have both).
 
 ## Connecting clients
 

@@ -20,7 +20,8 @@ AIGATE is the single mandatory gateway between your people (and their AI agents)
 - 🔑 **Keys stay with the company** — users never see vendor API keys. AIGATE holds and injects them centrally, and attributes every token of usage to a person.
 - 🧭 **One policy, every route** — internal LLMs and external providers coexist behind one endpoint: confidential work flows freely to internal models, while external routes stay clean by policy.
 - 🖥️ **Drop-in integration** — existing OpenAI-compatible SDKs, coding agents, and chat frontends connect by changing one URL. No code changes, no new accounts, no client keys.
-- ⚙️ **Single-package deployment** — one executable ships the full service, with the web admin console assets in the same package. Prebuilt binaries for Windows, Linux (x64 & ARM64), and macOS (Intel & Apple Silicon).
+- 👁️ **Consumer AI web under monitoring (watch plane)** — consumer AI chat sites (ChatGPT, Claude, Gemini web) become a monitored narrow path instead of a blanket block: requests through the watch proxy are inspected with the same confidential-marking detection, hits are blocked with evidence and an alert, non-hit requests leave metadata only, and everything outside the monitored list is blind-tunneled — never decrypted, never stored.
+- ⚙️ **Single-package deployment** — one executable ships the full service, with the web admin console assets in the same package (the optional watch-plane proxy ships alongside it). Prebuilt binaries for Windows, Linux (x64 & ARM64), and macOS (Intel & Apple Silicon).
 
 ## How it fits together
 
@@ -60,11 +61,11 @@ Full guides live in [docs/](docs/introduction.md): **[Introduction](docs/introdu
 | macOS Intel | `aigate-<ver>-x86_64-apple-darwin.tar.gz` |
 | macOS Apple Silicon | `aigate-<ver>-aarch64-apple-darwin.tar.gz` |
 
-Every archive ships the gateway executable, both CLI tools, and the admin console assets (`web/dist`). Run `aigate serve` from the extracted package folder (MSI: working directory = the bin folder) so the console is served.
+Every archive ships the gateway executable, both CLI tools, the optional watch-plane proxy (`aigate-watch`), and the admin console assets (`web/dist`). Run `aigate serve` from the extracted package folder (MSI: working directory = the bin folder) so the console is served.
 
 ## Honest boundaries
 
-Confidentiality marking covers the highest-volume leak path — copying content into other applications and chatbots. It is one layer of a defense-in-depth strategy, alongside document encryption at rest, egress controls, and security policy. Like any control, it has boundaries; AIGATE makes no claim of absolute protection.
+Confidentiality marking covers the highest-volume leak path — copying content into other applications and chatbots. The watch plane covers consumer AI web sites on managed devices' browsers; desktop/mobile apps that pin certificates and unmanaged devices (BYOD) are outside its reach by design. It is one layer of a defense-in-depth strategy, alongside document encryption at rest, egress controls, and security policy. Like any control, it has boundaries; AIGATE makes no claim of absolute protection.
 
 ## License
 

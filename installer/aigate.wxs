@@ -1,7 +1,8 @@
 <!--
   AIGATE Windows installer (WiX v4+).
   Build:  wix build -arch x64 -d Version=X.Y.Z -d BinDir=<dir-with-exes> -out out.msi aigate.wxs
-  Installs aigate.exe, aigate-scan.exe, aigate-mark.exe into Program Files\AIGATE\bin.
+  Installs aigate.exe, aigate-scan.exe, aigate-mark.exe and aigate-watch.exe
+  into Program Files\AIGATE\bin.
   The admin console assets (web/dist) are added from a build-time generated
   fragment (installer/gen-webdist-wix.sh → installer/web-dist.g.wxs, never
   committed): pass both sources to wix build and run the service with its
@@ -29,12 +30,16 @@
         <Component Id="AigateMarkExe">
           <File Id="AigateMarkExeFile" Name="aigate-mark.exe" Source="$(var.BinDir)\aigate-mark.exe" KeyPath="yes" />
         </Component>
+        <Component Id="AigateWatchExe">
+          <File Id="AigateWatchExeFile" Name="aigate-watch.exe" Source="$(var.BinDir)\aigate-watch.exe" KeyPath="yes" />
+        </Component>
       </Directory>
     </StandardDirectory>
     <Feature Id="Main" Level="1">
       <ComponentRef Id="AigateExe" />
       <ComponentRef Id="AigateScanExe" />
       <ComponentRef Id="AigateMarkExe" />
+      <ComponentRef Id="AigateWatchExe" />
       <ComponentGroupRef Id="WebDistFiles" />
     </Feature>
   </Package>

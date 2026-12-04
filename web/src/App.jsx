@@ -8,6 +8,7 @@ import RoutesView from './components/Routes.jsx'
 import Credentials from './components/Credentials.jsx'
 import WmKeys from './components/WmKeys.jsx'
 import Events from './components/Events.jsx'
+import Watch from './components/Watch.jsx'
 
 const TABS = [
   { id: 'dashboard', label: '總覽', perm: 'audit:read' },
@@ -17,6 +18,7 @@ const TABS = [
   { id: 'credentials', label: '金鑰保管', perm: 'admin:vault' },
   { id: 'wmkeys', label: '浮水印金鑰', perm: 'admin:vault' },
   { id: 'events', label: '審計與機密事件', perm: 'audit:read' },
+  { id: 'watch', label: '監看', perm: 'watch:read' },
 ]
 
 export default function App() {
@@ -89,6 +91,7 @@ export default function App() {
         {tab === 'credentials' && <Credentials />}
         {tab === 'wmkeys' && <WmKeys />}
         {tab === 'events' && <Events />}
+        {tab === 'watch' && <Watch canEdit={perms.includes('*') || perms.includes('watch:manage')} />}
       </main>
     </div>
   )

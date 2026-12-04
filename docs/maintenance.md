@@ -36,6 +36,8 @@ Environment=AIGATE_PUBLIC_BASE=https://aigate.company.internal
 WantedBy=multi-user.target
 ```
 
+The watch plane registers the same way on its own host (`aigate-watch serve`, working directory = its data folder). Never co-locate it with the gateway or any other service — it holds the private interception root CA.
+
 ## Backup and recovery
 
 | Object | Frequency | Method |
@@ -43,6 +45,7 @@ WantedBy=multi-user.target
 | `data/aigate.db` | Daily | SQLite backup API or a filesystem snapshot while stopped; contains users, keys, routes, audit and confidential events. Since internal build 0.1.5 the database runs in WAL mode — while the service is running, copy `aigate.db`, `aigate.db-wal` **and** `aigate.db-shm` together (or prefer the SQLite backup API / `VACUUM INTO`, which produce a consistent single file) |
 | `data/master.key` | Once, and on any change | **Off-site, restricted access.** Losing it means every vendor key in the vault is unrecoverable |
 | `aigate` binary + `web/dist` | With each release | Re-download from Releases; no local state |
+| watch host: `data/watch.db`, `data/ca/` | Daily (DB) / never copy the CA key off-host | The watch database holds the audit, evidence and alert tables; back it up like the gateway DB (SQLite backup API preferred). The interception root CA **private key must not leave the watch host or enter ordinary backups** — losing it is recoverable only by regenerating the CA and re-publishing the new root to all devices, which is exactly why access to the host is restricted |
 
 Recovery drill: restore `data/` on a scratch machine, set `AIGATE_MASTER_KEY` (or `data/master.key`), run `aigate serve`, log in, confirm a vendor credential still resolves (first upstream call injects it). Do this once after initial production setup — a backup you have never restored is a hope, not a backup.
 
@@ -61,6 +64,8 @@ Recovery drill: restore `data/` on a scratch machine, set `AIGATE_MASTER_KEY` (o
 | Vendor API keys | Vault (AES-256-GCM at rest) | Replace in **Credentials** — the change is immediate, no restart |
 | Watermark authentication keys | Console (database), `AIGATE_WM_MAC_KEYS` env fallback | Rotate in **Watermark Keys**: issue the new key, keep the old one listed until outstanding documents are re-marked, then retire it. No restart, effective immediately |
 | API keys (`aig_`) | Hashed in the DB | Set expiry at creation; revoke from **API Keys**. Users see only their own keys |
+| Watch proxy credentials | Hashed on the watch host | Issue from the console's Watch section or `aigate-watch proxy-user` (password shown once); disable from the console or `proxy-user-revoke` — effective immediately. Include in the offboarding checklist |
+| Watch interception root CA | Private key on the watch host only (`data/ca/root.key.pem`) | `init-ca` refuses to overwrite an existing CA. Rotation = a new CA directory, re-publishing the new root via GPO/Intune, then retiring the old one; leaf certificates are valid 24h, so clients converge on their own |
 
 ## Daily and weekly checks
 
@@ -87,7 +92,12 @@ Recovery drill: restore `data/` on a scratch machine, set `AIGATE_MASTER_KEY` (o
 | One-time admin password lost | The password is generated once at `init` and never stored in recoverable form — contact the maintainer for an admin reset procedure |
 | Events recorded as `unverified` | No watermark authentication key configured anywhere (console list empty and `AIGATE_WM_MAC_KEYS` unset) — interception is unaffected; add a key to restore authenticity verification |
 | Logs show `AIGATE_WM_MAC_KEYS` startup error | A value in the list is not 64 hex chars — the whole list is rejected by design (fail-fast); fix or remove the variable |
+| Certificate warning on a consumer AI site (managed device) | The device has not received the interception root via GPO/Intune yet — complete the rollout; do not bypass the warning |
+| Consumer AI site times out from a managed device | The request bypassed the PAC and the firewall blocked it — that denial is the safety net working; fix the PAC delivery |
+| Browser keeps asking for proxy credentials (407) | Proxy credential missing, revoked or cleared — reissue from the console's Watch section |
+| Voice/realtime features on monitored sites fail | WebSocket upgrades are refused by the watch proxy in this release (they cannot be scanned) — known limitation |
+| File/image upload to a monitored site is refused | Uploads to monitored domains are blocked by default — use the approved internal channel |
 
 ## Security posture recap
 
-Confidentiality marking intercepts the copy-paste exfiltration path and provides post-hoc attribution. It complements — not replaces — document encryption, egress firewalling, and BYOD controls; those layers remain yours. Say "interception + attribution + defense in depth", never "100% protection".
+Confidentiality marking intercepts the copy-paste exfiltration path and provides post-hoc attribution. The watch plane (when deployed) extends the same posture to consumer AI web: monitored domains are intercepted and inspected with content retained only on hits, everything else is blind-tunneled without decryption. Both complement — not replace — document encryption, egress firewalling, and BYOD controls; those layers remain yours. Say "interception + attribution + defense in depth", never "100% protection".

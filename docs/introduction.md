@@ -42,6 +42,17 @@ When an inspection finds marked content, the gateway verifies the authenticity o
 - `aigate-mark` gives a confidential PNG an invisible, attributable signature: the document and its intended recipient are bound into the marking.
 - `aigate-scan` examines a text file or PNG and reports whether it carries such a marking, and whose.
 
+## The watch plane
+
+API access is only half the story: consumer AI chat sites (ChatGPT, Claude, Gemini web) cannot be routed through the gateway because they authenticate with browser sessions, not API keys. Blocking them outright pushes the need onto shadow IT; allowing them unmonitored is worse.
+
+The watch plane (`aigate-watch`) resolves this with a **selective TLS-intercepting proxy** deployed on its own host:
+
+- **Selective by design.** A monitored domain list (seeded with the consumer AI web domains, editable in the console) is matched on the CONNECT request *before* any decryption. Domains on the list are intercepted; everything else is blind-tunneled — the proxy never decrypts, inspects, or stores it, so unmonitored traffic is exactly as private as without the proxy.
+- **Same detection as the gateway.** For monitored domains the proxy terminates the browser's TLS with a certificate from a private interception root CA (installed on managed devices via GPO/Intune), opens a real, certificate-verified TLS connection to the provider, and runs the zero-width watermark scan plus your confidential keyword/regex rules on the request content. A hit is blocked with a structured error, retained as evidence (content, verdict, person, time), and pushed to your security team. Requests without hits leave metadata only — content is discarded immediately.
+- **Attribution and hygiene.** Every browser connection needs a per-user proxy credential (delivered over a TLS-protected listener), so the audit log names the person and their source IP; a credential appearing from multiple machines at once raises a sharing alert, and revocation is immediate (wire it into offboarding).
+- **Console-managed.** The admin console's Watch section manages the domain list, confidential rules, proxy credentials, the audit table, alerts, and the evidence viewer (content is pulled only when a row is opened). Changes take effect within 30 seconds.
+
 ## What's in the box
 
 | Component | Purpose |
@@ -49,13 +60,14 @@ When an inspection finds marked content, the gateway verifies the authenticity o
 | `aigate` | The gateway: data plane (:8000) + admin plane (:8080) + the web admin console, in one executable |
 | `aigate-scan` | CLI that checks text files and PNGs for confidentiality markings |
 | `aigate-mark` | CLI that marks confidential PNGs with an attributable signature |
+| `aigate-watch` | The watch plane: selective TLS-intercepting proxy for consumer AI web, on its own host (optional) |
 | `web/dist` | The admin console assets (React SPA), served by `aigate` — shipped in every package |
 
-The admin console provides: usage overview, API key management, user management, route and policy editing, vendor credential vault, watermark authentication key rotation, and the audit/confidential-event log. Access is role-based.
+The admin console provides: usage overview, API key management, user management, route and policy editing, vendor credential vault, watermark authentication key rotation, the audit/confidential-event log, and (with the watch plane connected) the Watch section for monitored domains, confidential rules, proxy credentials, watch audit, alerts and evidence. Access is role-based.
 
 ## Honest boundaries
 
-Confidentiality marking covers the highest-volume leak path — copying content into other applications and chatbots. It is one layer of a defense-in-depth strategy, alongside document encryption at rest, egress controls, and security policy. Like every control, it has boundaries; AIGATE makes no claim of absolute protection, and this documentation deliberately does not discuss techniques that could weaken it — such assessments belong in your own security review.
+Confidentiality marking covers the highest-volume leak path — copying content into other applications and chatbots. The watch plane covers consumer AI web sites on managed devices' browsers; apps that pin certificates (they fail to connect — by design) and unmanaged devices are outside its reach, and WebSocket-based realtime features and file uploads to monitored domains are refused in this release. It is one layer of a defense-in-depth strategy, alongside document encryption at rest, egress controls, and security policy. Like every control, it has boundaries; AIGATE makes no claim of absolute protection, and this documentation deliberately does not discuss techniques that could weaken it — such assessments belong in your own security review.
 
 ## Where next
 
