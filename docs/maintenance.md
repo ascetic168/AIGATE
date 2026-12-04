@@ -40,7 +40,7 @@ WantedBy=multi-user.target
 
 | Object | Frequency | Method |
 |---|---|---|
-| `data/aigate.db` | Daily | SQLite backup API or a filesystem snapshot while stopped; contains users, keys, routes, audit and confidential events |
+| `data/aigate.db` | Daily | SQLite backup API or a filesystem snapshot while stopped; contains users, keys, routes, audit and confidential events. Since internal build 0.1.5 the database runs in WAL mode — while the service is running, copy `aigate.db`, `aigate.db-wal` **and** `aigate.db-shm` together (or prefer the SQLite backup API / `VACUUM INTO`, which produce a consistent single file) |
 | `data/master.key` | Once, and on any change | **Off-site, restricted access.** Losing it means every vendor key in the vault is unrecoverable |
 | `aigate` binary + `web/dist` | With each release | Re-download from Releases; no local state |
 

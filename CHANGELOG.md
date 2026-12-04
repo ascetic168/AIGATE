@@ -17,7 +17,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   documents and PDF — so copy-pasted text from marked documents
   (including text copied out of marked PDFs, now with zero visible
   traces in the copy) and whole marked document files are both caught
-  at the checkpoint. Product binaries follow the internal 0.1.4 build.
+  at the checkpoint. Product binaries follow the internal 0.1.5 build
+  (0.1.5 adds concurrency hardening: WAL-backed database, CPU-bound
+  scanning/embedding off the request workers, and cached verification
+  keys — same behavior, higher sustained throughput).
 
 - Public project page with product overview and platform availability.
 - Release pipeline producing prebuilt binaries for Windows (x64),
