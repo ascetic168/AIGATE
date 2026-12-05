@@ -9,6 +9,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Documentation in three languages — English, Traditional Chinese
+  (zh-TW), and Simplified Chinese (zh-CN).** Language switchers on the
+  README (`README.zh-TW.md`, `README.zh-CN.md`) and on every guide; the
+  four guides under `docs/` now have full counterparts in `docs/zh-TW/`
+  and `docs/zh-CN/`, with translated headings/anchors and cross-links
+  kept working. Terminology follows Microsoft zh-TW/zh-CN conventions
+  (credential → 認證／凭据, certificate → 憑證／证书, watermark →
+  浮水印／水印); commands, code samples, environment variables and file
+  names are kept verbatim.
+
+### Fixed
+
+- Three in-document links pointed at nonexistent anchors
+  (`configuration.md#watch-plane`, `maintenance.md#the-watch-plane`,
+  `installation.md#the-watch-plane-optional`); retargeted to the actual
+  headings (Environment variables, Daily and weekly checks, "5. The
+  watch plane (optional)").
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

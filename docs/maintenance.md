@@ -1,5 +1,7 @@
 # Maintenance
 
+**English** · [繁體中文](zh-TW/maintenance.md) · [简体中文](zh-CN/maintenance.md)
+
 Running AIGATE as a long-lived service: process supervision, backups, upgrades, key lifecycle, and the daily/weekly checks that keep the security posture honest.
 
 ## Service registration

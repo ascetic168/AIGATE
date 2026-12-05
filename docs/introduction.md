@@ -1,5 +1,7 @@
 # Introduction
 
+**English** · [繁體中文](zh-TW/introduction.md) · [简体中文](zh-CN/introduction.md)
+
 AIGATE is the security checkpoint for enterprise AI traffic: a single, mandatory gateway between your people (and their AI agents) and every LLM provider. Every request is authenticated, every outbound payload is inspected for confidential material, and your important documents can carry an invisible, traceable watermark before they ever leave the building.
 
 ## The problem

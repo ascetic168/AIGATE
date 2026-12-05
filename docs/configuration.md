@@ -1,5 +1,7 @@
 # Configuration
 
+**English** · [繁體中文](zh-TW/configuration.md) · [简体中文](zh-CN/configuration.md)
+
 AIGATE has no configuration file to edit: static settings come from environment variables (a `.env` file in the working directory is loaded automatically), and everything that changes over time — vendor keys, routes, policies, users, API keys, watermark keys — is managed as data through the admin console.
 
 ## Environment variables
@@ -19,7 +21,7 @@ Set them in the service environment or in a `.env` file in the working directory
 | `AIGATE_WATCH_TOKEN` | — | Watch service token (`agw_…`, shown once by `aigate-watch token`). The gateway presents it to the watch internal API; revocation on the watch host takes effect immediately. |
 | `RUST_LOG` | `info` | Log filter (tracing `EnvFilter`), e.g. `debug` or `aigate=debug` |
 
-The watch host's own `aigate-watch` process has its own `AIGATE_WATCH_*` set (database, binds, listener certificates, interception CA directory, watermark verification keys, alert webhook, scan size limit) — see [installation.md](installation.md#the-watch-plane-optional).
+The watch host's own `aigate-watch` process has its own `AIGATE_WATCH_*` set (database, binds, listener certificates, interception CA directory, watermark verification keys, alert webhook, scan size limit) — see [installation.md](installation.md#5-the-watch-plane-optional).
 
 ## First-time setup
 

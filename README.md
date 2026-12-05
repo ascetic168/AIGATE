@@ -2,6 +2,8 @@
 
 ![Release](https://img.shields.io/github/v/release/ascetic168/AIGATE)
 
+**English** · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
+
 **The security checkpoint for enterprise AI traffic — every request authenticated, every confidential document invisibly watermarked, every leak traceable.**
 
 ## Why AIGATE
