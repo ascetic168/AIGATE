@@ -72,7 +72,7 @@ WantedBy=multi-user.target
 ## 每日與每週檢查
 
 - **對帳攔截與通知**：稽核頁（`Audit & Events`）的命中數應與 Teams 通知相符；去重視窗可解釋小幅落差。
-- **盯 `decode_failure`**：`audit_logs.scan_result = decode_failure` 的比例上升，通常代表上游文字在抵達閘道前被轉碼（例如老舊的 Big5 環境）——修掉來源編碼問題，否則掃描盲區會擴大。
+- **盯 `decode_failure`**：`audit_logs.scan_result = decode_failure` 的比例上升，通常代表送抵閘道的內容處於掃描無法判讀的狀態——追查產出這類內容的上游系統並修正，否則監看路徑會出現盲區。
 - **盯通知健康度**：`notified = 0` 的機密事件持續累積，代表 webhook 已失效——更新 `AIGATE_NOTIFY_WEBHOOK_URL` 並重測。
 - **磁碟**：資料庫隨每一筆稽核的請求增長；依你的保留政策定期封存或修剪。
 - **金鑰到期衛生**：提前檢視將到期的 API 金鑰，別讓團隊措手不及。

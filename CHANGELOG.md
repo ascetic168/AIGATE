@@ -28,6 +28,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `installation.md#the-watch-plane-optional`); retargeted to the actual
   headings (Environment variables, Daily and weekly checks, "5. The
   watch plane (optional)").
+- Sanitized mechanism wording that had leaked into public materials:
+  the watch-plane documentation no longer names the scan carrier in
+  any language, the daily-checks guide no longer spells out a
+  scan-bypass recipe, and the admin console no longer displays the
+  signature scheme name or internal contract references on the
+  Watermark Keys page. Public materials describe observable behavior
+  only.
 
 ## [0.2.0] - 2026-12-04
 
@@ -65,7 +72,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   traces in the copy) and whole marked document files are both caught
   at the checkpoint. Present since the internal 0.1.5 build (which also
   added concurrency hardening: WAL-backed database, CPU-bound
-  scanning/embedding off the request workers, and cached verification
+  scanning/marking off the request workers, and cached verification
   keys — same behavior, higher sustained throughput); documented here
   from 0.2.0.
 

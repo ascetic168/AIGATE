@@ -28,14 +28,14 @@ export default function WmKeys() {
   }
 
   async function retire(k) {
-    if (!confirm(`退役金鑰 ${k.key_hint}（${k.label}）？\n退役後僅供驗證舊文件，新封包不再以它簽署。`)) return
+    if (!confirm(`退役金鑰 ${k.key_hint}（${k.label}）？\n退役後僅供驗證舊文件，新標記不再使用這把金鑰。`)) return
     setMsg('')
-    try { await api(`/api/wm-keys/${k.id}`, { method: 'PATCH' }); await load(); setMsg('已退役（保留供驗證，契約 §6.6.2）') }
+    try { await api(`/api/wm-keys/${k.id}`, { method: 'PATCH' }); await load(); setMsg('已退役（保留供驗證）') }
     catch (e) { setMsg(`錯誤：${e.message}`) }
   }
 
   async function remove(k) {
-    if (!confirm(`刪除金鑰 ${k.key_hint}（${k.label}）？\n⚠ 僅供金鑰外洩等例外：刪除後該金鑰簽署的封包將失去防偽保證（mac_status 可能轉為 bad）。`)) return
+    if (!confirm(`刪除金鑰 ${k.key_hint}（${k.label}）？\n⚠ 僅供金鑰外洩等例外：刪除後，先前以這把金鑰標記的文件將失去真偽保證（驗證結果可能轉為 bad）。`)) return
     setMsg('')
     try { await api(`/api/wm-keys/${k.id}`, { method: 'DELETE' }); await load(); setMsg('已刪除') }
     catch (e) { setMsg(`錯誤：${e.message}`) }
@@ -45,7 +45,7 @@ export default function WmKeys() {
 
   return (
     <div>
-      <h2>浮水印 mac24 金鑰（契約 §6.6）</h2>
+      <h2>浮水印驗證金鑰</h2>
       <p className="muted">
         金鑰以 AES-256-GCM 加密入庫，閘道驗證即時生效（<b>輪替免重啟</b>）。
         產生時<strong>僅此一次</strong>顯示明文，供複製到標記端 <code>aigate-mark</code> 的
@@ -98,7 +98,7 @@ export default function WmKeys() {
             </tr>
           ))}
           {keys.length === 0 && (
-            <tr><td colSpan={8} className="muted">尚無金鑰——未配置時閘道對命中事件記 mac_status=unverified（處置不受影響）。</td></tr>
+            <tr><td colSpan={8} className="muted">尚無金鑰——未配置時，命中事件記為未驗證（unverified，處置不受影響）。</td></tr>
           )}
         </tbody>
       </table>

@@ -72,7 +72,7 @@ Recovery drill: restore `data/` on a scratch machine, set `AIGATE_MASTER_KEY` (o
 ## Daily and weekly checks
 
 - **Reconcile interceptions with notifications**: audit page (`Audit & Events`) hits should match Teams notifications; dedup windows explain small gaps.
-- **Watch `decode_failure`**: a rising share of `audit_logs.scan_result = decode_failure` usually means upstream text is being transcoded (e.g. legacy Big5 environments) before it reaches the gateway — fix the source encoding, or the scan blind spot grows.
+- **Watch `decode_failure`**: a rising share of `audit_logs.scan_result = decode_failure` usually means requests are reaching the gateway in a form the scan cannot evaluate — trace the upstream system that produces such content and correct it, or the monitored path develops blind spots.
 - **Watch notification health**: confidential events with `notified = 0` piling up means the webhook is stale — update `AIGATE_NOTIFY_WEBHOOK_URL` and re-test.
 - **Disk**: the database grows with every audited request; archive or prune on a schedule that matches your retention policy.
 - **Key expiry hygiene**: review API keys approaching expiry ahead of time so teams aren't surprised.

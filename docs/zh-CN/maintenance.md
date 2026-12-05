@@ -72,7 +72,7 @@ WantedBy=multi-user.target
 ## 每日与每周检查
 
 - **对账拦截与通知**：审计页（`Audit & Events`）的命中数应与 Teams 通知相符；去重窗口可解释小幅落差。
-- **盯 `decode_failure`**：`audit_logs.scan_result = decode_failure` 的比例上升，通常代表上游文本在抵达网关前被转码（例如老旧的 Big5 环境）——修掉来源编码问题，否则扫描盲区会扩大。
+- **盯 `decode_failure`**：`audit_logs.scan_result = decode_failure` 的比例上升，通常代表送抵网关的内容处于扫描无法判读的状态——追查产出这类内容的上游系统并修正，否则监控路径会出现盲区。
 - **盯通知健康度**：`notified = 0` 的机密事件持续累积，代表 webhook 已失效——更新 `AIGATE_NOTIFY_WEBHOOK_URL` 并重测。
 - **磁盘**：数据库随每一笔审计的请求增长；按你的保留策略定期归档或修剪。
 - **密钥到期卫生**：提前检视即将到期的 API 密钥，别让团队措手不及。
